@@ -1,0 +1,17 @@
+{
+    "name": "neotrans-root",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "install-all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+        "dev": "concurrently \"npm run server\" \"npm run client\"",
+        "start": "npm run dev",
+        "server": "npm run dev --prefix backend",
+        "client": "npm run dev --prefix frontend",
+        "lint": "npm run lint --prefix frontend",
+        "test": "npm run lint && echo \"No unit tests implemented yet\" && exit 0"
+    },
+    "devDependencies": {
+        "concurrently": "^8.2.2"
+    }
+}

@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int      @id @default(autoincrement())
+  email       String   @unique
+  password    String   @db.VarChar(255)
+  fullName    String
+  role        Role     // ADMIN, CLIENT, CHAUFFEUR
+  phone       String?
+  createdAt   DateTime @default(now())
+
+  // Relations
+  clientProfile    Client?
+  chauffeurProfile Chauffeur?
+  notifications    Notification[]
+}
+
+model Client {
+  id            Int     @id @default(autoincrement())
+  userId        Int     @unique
+  user          User    @relation(fields: [userId], references: [id])
+  companyName   String?
+  address       String?
+  city          String?
+  transports    Transport[]
+  invoices      Invoice[]
+}
+
+model Chauffeur {
+  id              Int        @id @default(autoincrement())
+  userId          Int        @unique
+  user            User       @relation(fields: [userId], references: [id])
+  licenseNumber   String
+  status          DriverStatus @default(AVAILABLE) // AVAILABLE, BUSY, OFF_DUTY
+  currentLat      Float?
+  currentLng      Float?
+  transports      Transport[]
+}
+
+model Vehicle {
+  id              Int      @id @default(autoincrement())
+  plateNumber     String   @unique
+  type            String   // Truck, Van, Bike
+  capacityKg      Float
+  status          VehicleStatus @default(AVAILABLE)
+  transports      Transport[]
+}
+
+model Transport {
+  id              Int       @id @default(autoincrement())
+  trackingCode    String    @unique // UUID or generated code
+  status          TransportStatus @default(PENDING) // PENDING, ASSIGNED, IN_TRANSIT, DELIVERED, CANCELLED
+  
+  clientId        Int
+  client          Client    @relation(fields: [clientId], references: [id])
+  
+  chauffeurId     Int?
+  chauffeur       Chauffeur? @relation(fields: [chauffeurId], references: [id])
+  
+  vehicleId       Int?
+  vehicle         Vehicle?   @relation(fields: [vehicleId], references: [id])
+
+  // Origin/Dest details stored directly or via Itinerary relation
+  originAddress   String
+  destAddress     String
+  
+  createdAt       DateTime  @default(now())
+  departedAt      DateTime?
+  arrivedAt       DateTime?
+  
+  parcels         Parcel[]
+  events          TransportEvent[] // Sync/Mirror of important events
+  invoice         Invoice?
+}
+
+model Parcel {
+  id            Int       @id @default(autoincrement())
+  transportId   Int
+  transport     Transport @relation(fields: [transportId], references: [id])
+  description   String
+  weight        Float
+  value         Float?
+}
+
+model Invoice {
+  id            Int       @id @default(autoincrement())
+  transportId   Int       @unique
+  transport     Transport @relation(fields: [transportId], references: [id])
+  clientId      Int
+  client        Client    @relation(fields: [clientId], references: [id])
+  amountTotal   Float
+  status        InvoiceStatus @default(PENDING)
+  issuedAt      DateTime  @default(now())
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model TransportEvent {
+  id          Int      @id @default(autoincrement())
+  transportId Int
+  transport   Transport @relation(fields: [transportId], references: [id])
+  type        String
+  description String
+  createdAt   DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  CLIENT
+  CHAUFFEUR
+}
+
+enum DriverStatus {
+  AVAILABLE
+  BUSY
+  OFF_DUTY
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  IN_USE
+  MAINTENANCE
+}
+
+enum TransportStatus {
+  PENDING
+  ASSIGNED
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  CANCELLED
+}

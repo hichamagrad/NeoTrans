@@ -1,0 +1,79 @@
+[
+  {
+    "model": "Utilisateur",
+    "documents": [
+      {
+        "_id": "admin00000000000000000001",
+        "nom_utilisateur": "Admin Principal",
+        "email": "admin@neotrans.ma",
+        "mot_de_passe": "$2b$10$X8..hashedpasswordexample...", 
+        "role": "admin"
+      },
+      {
+        "_id": "client00000000000000000001",
+        "nom_utilisateur": "Société Alpha",
+        "email": "contact@alpha.ma",
+        "mot_de_passe": "$2b$10$X8..hashedpasswordexample...",
+        "role": "client"
+      },
+       {
+        "_id": "chauffeur000000000000000001",
+        "nom_utilisateur": "Ahmed Benali",
+        "email": "ahmed.benali@neotrans.ma",
+        "mot_de_passe": "$2b$10$X8..hashedpasswordexample...",
+        "role": "chauffeur"
+      }
+    ]
+  },
+  {
+    "model": "Client",
+    "documents": [
+      {
+        "_id": "cli_profile00000000000001",
+        "utilisateur_id": "client00000000000000000001",
+        "nom": "Société Alpha SARL",
+        "type": "entreprise",
+        "adresse": "123 Bd Zerktouni, Casablanca",
+        "ville": "Casablanca",
+        "pays": "Maroc",
+        "telephone": "+212 5 22 00 00 00"
+      }
+    ]
+  },
+  {
+    "model": "Chauffeur",
+    "documents": [
+      {
+        "_id": "drv_profile00000000000001",
+        "utilisateur_id": "chauffeur000000000000000001",
+        "nom": "Benali",
+        "prenom": "Ahmed",
+        "telephone": "+212 6 61 00 00 00",
+        "permis": "B/C",
+        "experience": 5,
+        "statut": "disponible"
+      }
+    ]
+  },
+  {
+    "model": "Vehicule",
+    "documents": [
+      {
+        "_id": "veh_00000000000000000001",
+        "immatriculation": "12345-A-6",
+        "type": "camion",
+        "capacite": 5000,
+        "kilometrage": 120000,
+        "statut": "disponible"
+      },
+      {
+        "_id": "veh_00000000000000000002",
+        "immatriculation": "55667-B-26",
+        "type": "camionnette",
+        "capacite": 1500,
+        "kilometrage": 45000,
+        "statut": "disponible"
+      }
+    ]
+  }
+]
